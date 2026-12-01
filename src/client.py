@@ -193,7 +193,7 @@ class TransactionClient(BaseTransactionsClient):
 
         item = operation_to_partial_item(collection_id=collection_id, operations=patch) if isinstance(patch, list) else patch
 
-        headers = request.headers.get("headers", {})
+        headers = request.headers
 
         event_id = uuid.uuid4().hex
         request_id = headers.get("X-Request-ID", uuid.uuid4().hex)

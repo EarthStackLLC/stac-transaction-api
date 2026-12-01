@@ -258,12 +258,6 @@ class TestPatchItem:
         with pytest.raises(UnknownException):
             await tc.patch_item("CMIP6", "item-1", patch, request_obj)
 
-    @pytest.mark.xfail(
-        strict=True,
-        reason="patch_item reads headers via request.headers.get('headers', {}) "
-        "(a header literally named 'headers'), so X-Request-ID and User-Agent "
-        "are ignored; create_item reads request.headers directly.",
-    )
     async def test_request_id_and_user_agent_taken_from_request_headers(self, tc, request_obj, valid):
         request_obj.headers = {"X-Request-ID": "req-abc", "user-agent": "my-client/1.2.3"}
         patch = PartialItem.model_validate({"properties": {"title": "new"}})
