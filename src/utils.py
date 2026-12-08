@@ -158,7 +158,8 @@ def get_null_keys(item: PartialItem) -> tuple[PartialItem, set[str]]:
 
     def nested_null_keys(d: dict) -> tuple[dict, set[str]]:
         null_keys = set()
-        for k, v in d.items():
+        # iterate over a copy: the loop deletes keys (esgf-core-utils does the same)
+        for k, v in list(d.items()):
 
             if v is None:
                 del d[k]
