@@ -12,6 +12,7 @@ from esgf_core_utils.models.exceptions import (
     UnexpectedExtensionException,
 )
 from stac_fastapi.extensions.transaction.request import PartialItem, PatchOperation
+from pydantic import TypeAdapter
 from stac_pydantic.item import Item
 
 import utils
@@ -271,13 +272,23 @@ class TestGetNullKeys:
         assert nulls == set()
         assert result.properties["a"] == 1
 
-    @BUG_NULL_KEYS_MUTATION
     def test_nested_null_removed_and_reported(self):
         item = PartialItem.model_validate({"properties": {"a": 1, "b": None}})
         result, nulls = utils.get_null_keys(item)
         assert "b" in nulls
         assert "b" not in (result.properties or {})
         assert result.properties["a"] == 1
+
+    def test_asset_remove_patch_validates(self):
+        # {"op": "remove", "path": "/assets/<key>"} becomes {"assets": {"<key>": None}}
+        ops = TypeAdapter(list[PatchOperation]).validate_python(
+            [{"op": "remove", "path": "/assets/icechunk"}]
+        )
+        item = utils.operation_to_partial_item("CMIP7", ops)
+        result, nulls = utils.get_null_keys(item)
+        assert nulls == {"icechunk"}
+        assert not result.assets
+        utils.validate_patch(item_id="i", item=item, extensions=[])
 
 
 # --------------------------------------------------------------------------
